@@ -7,7 +7,7 @@
         label   "moonray:class"
         type    string
         invisible
-        default { "set" }
+        default { "none" }
         menujoin {
             "set"           "![BUTTONS_set_or_create]Set or Create"
             "setexisting"   "![BUTTONS_set_if_exists]Set if Exists"

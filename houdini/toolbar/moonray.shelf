@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 theo-s | Gramoria
+  SPDX-License-Identifier: Apache-2.0
+
+  The MoonRay shelf (add it with the "+" at the end of a shelf set) and the MoonRay tab menu tools.
+-->
+<shelfDocument>
+  <toolshelf name="moonray" label="MoonRay">
+    <memberTool name="moonray_render_setup"/>
+    <memberTool name="moonray_material_library"/>
+    <memberTool name="moonray_light_filter"/>
+    <memberTool name="moonray_mesh_light"/>
+    <memberTool name="moonray_geometry_settings"/>
+    <memberTool name="moonray_docs"/>
+  </toolshelf>
+
+  <tool name="moonray_render_setup" label="MoonRay" icon="LOP_rendersettings">
+    <helpText><![CDATA[MoonRay Render Settings and a USD Render ROP that renders them with MoonRay.]]></helpText>
+    <toolMenuContext name="network">
+      <contextNetType>LOP</contextNetType>
+    </toolMenuContext>
+    <toolSubmenu>MoonRay</toolSubmenu>
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createRenderSetup(kwargs)]]></script>
+    <keywordList>
+      <keyword>MoonRay</keyword>
+      <keyword>render</keyword>
+    </keywordList>
+  </tool>
+
+  <tool name="moonray_material_library" label="MoonRay Material Library" icon="LOP_materiallibrary">
+    <helpText><![CDATA[A Material Library whose tab menu offers the MoonRay shaders, with one MoonRay material.]]></helpText>
+    <toolMenuContext name="network">
+      <contextNetType>LOP</contextNetType>
+    </toolMenuContext>
+    <toolSubmenu>MoonRay</toolSubmenu>
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createMaterialLibrary(kwargs)]]></script>
+  </tool>
+
+  <tool name="moonray_light_filter" label="Light Filter" icon="LOP_lightfilter">
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createNode(kwargs, "moonray::lightfilter::1.0", "moonray_lightfilter")]]></script>
+  </tool>
+
+  <tool name="moonray_mesh_light" label="Mesh Light" icon="LOP_light">
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createNode(kwargs, "moonray::meshlight::1.0", "moonray_meshlight")]]></script>
+  </tool>
+
+  <tool name="moonray_geometry_settings" label="Geometry Settings" icon="LOP_editproperties">
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createNode(kwargs, "moonray::geometrysettings::1.0", "moonray_geometry")]]></script>
+  </tool>
+
+  <tool name="moonray_docs" label="Docs" icon="BUTTONS_help">
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.openDocs()]]></script>
+  </tool>
+
+  <tool name="vop_moonraymaterialbuilder" label="MoonRay Material Builder" icon="VOP_raytrace">
+    <helpText><![CDATA[A material subnet whose tab menu offers the MoonRay shaders, starting with a DwaBaseMaterial.]]></helpText>
+    <toolMenuContext name="network">
+      <contextNetType>VOP</contextNetType>
+    </toolMenuContext>
+    <toolSubmenu>MoonRay</toolSubmenu>
+    <script scriptType="python"><![CDATA[import moonraytoolutils
+moonraytoolutils.createMaterialBuilder(kwargs)]]></script>
+    <keywordList>
+      <keyword>MoonRay</keyword>
+    </keywordList>
+  </tool>
+</shelfDocument>
