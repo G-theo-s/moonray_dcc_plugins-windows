@@ -12,8 +12,8 @@ the names of the original hand-made kit, so existing scenes keep working.
 Run with hython:
     hython generate_moonray_kit.py --classes moonray_classes.json --template <a kit .hda> \
         --out otls/moonray_shaders.hda
---template is any node of the original kit: only its type properties (externally defined shader,
-locked contents) are reused; name, parameters, inputs, outputs, help and tab menu are rewritten.
+--template is any node of the original kit, used as the container of each new node: its name,
+type properties, parameters, inputs, outputs, help and tab menu are all rewritten.
 """
 
 import argparse
@@ -49,6 +49,23 @@ CONNECTION_INPUT = {
 # MoonRay ramp interpolation -> Houdini basis (MoonRay's exponential up/down have no equivalent)
 RAMP_BASIS = {0: "constant", 1: "linear", 2: "linear", 3: "linear", 4: "hermite", 5: "catmull-rom",
               6: "monotonecubic"}
+# Type properties of an externally defined shader: parameters come from the DialogScript, the (empty)
+# contents stay locked. Written explicitly, so the kit does not depend on how the template was saved.
+TYPE_PROPERTIES = """SaveSpareParms := 0;
+CheckExternal := 1;
+SaveIcon := 1;
+GzipContents := 1;
+ContentsCompressionType := 1;
+UnlockOnCreate := 0;
+SaveCachedCode := 0;
+LockContents := 1;
+MakeDefault := 1;
+UseDSParms := 1;
+ForbidOutsideParms := 1;
+PrefixDroppedParmLabel := 0;
+PrefixDroppedParmName := 0;
+ParmsFromVfl := 0;
+"""
 DOCS = "https://docs.openmoonray.org/user-reference/scene-objects/"
 DOC_SECTIONS = {
     "Map": "maps", "NormalMap": "normal-maps", "Displacement": "displacement",
@@ -357,9 +374,11 @@ def build(classes, template, out_path):
     definitions = {d.nodeTypeName(): d for d in hou.hda.definitionsInFile(out_path)}
     for cls in classes:
         d = definitions[cls.type_name]
-        for stale in ("dw_otl_data", "Comment", "CreateScript", "Version"):
+        # template sections that do not describe this node (newer kits also save a subnet: Contents)
+        for stale in ("dw_otl_data", "Comment", "CreateScript", "Version", "Contents.gz", "InternalFileOptions"):
             if stale in d.sections():
                 d.removeSection(stale)
+        d.addSection("TypePropertiesOptions", TYPE_PROPERTIES)
         d.addSection("DialogScript", cls.dialog_script())
         d.addSection("Tools.shelf", cls.tools_shelf())
         d.addSection("HelpUrl", cls.help_url())
